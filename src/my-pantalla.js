@@ -9,7 +9,6 @@ export class MyPantalla extends LitElement {
     return {
       titulo: { type: String },
       tag: { type: String },
-      _showTooltip: { state: true },
     }
   }
 
@@ -17,13 +16,16 @@ export class MyPantalla extends LitElement {
     super()
     this.titulo = ''
     this.tag = 'h1'
+  }
+
+  connectedCallback() {
+    super.connectedCallback()
     if (localStorage.getItem(STORAGE_KEY) === null) {
       localStorage.setItem(STORAGE_KEY, 'false')
     }
     if (localStorage.getItem(STORAGE_KEY_2) === null) {
       localStorage.setItem(STORAGE_KEY_2, 'false')
     }
-    this._showTooltip = true
   }
 
   _handleEditarActivity() {
@@ -51,7 +53,7 @@ export class MyPantalla extends LitElement {
       <div class="header">
         <my-titulo tag="h2">Actividad Reciente</my-titulo>
         <my-tooltip id="tooltipActivity" horizontal-placement="right" vertical-placement="bottom" ?opened=${isOpen}>
-          <button id="btn" slot="invoker" @click=${this._handleEditarActivity}>Editar</button>
+          <button slot="invoker" @click=${this._handleEditarActivity}>Editar</button>
           <span slot="content">Tienes nuevas acciones disponibles.</span>
         </my-tooltip>
       </div>
@@ -65,7 +67,7 @@ export class MyPantalla extends LitElement {
       <div class="header">
           <my-titulo tag="h2">Perfil de Usuario</my-titulo>
         <my-tooltip id="tooltipProfile" horizontal-placement="right" vertical-placement="bottom" ?opened=${isOpen}>
-          <button id="btn-two" slot="invoker" @click=${this._handleEditarProfile}>Editar</button>
+          <button slot="invoker" @click=${this._handleEditarProfile}>Editar</button>
           <span slot="content">Tienes nuevas acciones disponibles.</span>
         </my-tooltip>
       </div>
