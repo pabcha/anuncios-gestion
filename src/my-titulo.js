@@ -23,12 +23,9 @@ export class MyTitulo extends LitElement {
   render() {
     const tag = unsafeStatic(this._safeTag())
     return staticHtml`
-      <my-tooltip horizontal-placement="center" vertical-placement="top">
-        <${tag} slot="invoker" class="titulo">
-          <slot></slot>
-        </${tag}>
-        <span slot="content">Tienes una nueva sección</span>
-      </my-tooltip>
+      <${tag} slot="invoker" class="titulo">
+        <slot></slot>
+      </${tag}>
     `
   }
 
@@ -41,7 +38,6 @@ export class MyTitulo extends LitElement {
       .titulo {
         margin: 0;
         padding: 0;
-        cursor: pointer;
         background: linear-gradient(90deg, #6c63ff, #f64f59);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
