@@ -1,16 +1,36 @@
 import { LitElement, css, html } from 'lit'
 import './my-titulo.js'
 
-const STORAGE_KEY = 'firstViewTooltipDefaultActivity'
-const STORAGE_KEY_2 = 'firstViewTooltipDefaultProfile'
+const SECTIONS = [
+  { 
+    id: 'activity', 
+    elementId: 'tooltip-activity', 
+    storageKey: 'firstViewTooltipDefaultActivity', 
+    title: 'Actividad Reciente', 
+    content: 'Tienes nuevas acciones disponibles.' 
+  },
+  { 
+    id: 'profile',  
+    elementId: 'tooltip-profile',  
+    storageKey: 'firstViewTooltipDefaultProfile',  
+    title: 'Perfil de Usuario',  
+    content: 'Tienes nuevas acciones disponibles.' 
+  },
+  { 
+    id: 'info',  
+    elementId: 'tooltip-info',  
+    storageKey: 'firstViewTooltipDefaultInfo',  
+    title: 'Info',  
+    content: 'Cosas que tienes que revisar.' 
+  },
+]
 
 export class MyPantalla extends LitElement {
   static get properties() {
     return {
       titulo: { type: String },
       tag: { type: String },
-      _activityTooltipOpen: { state: true },
-      _profileTooltipOpen: { state: true },
+      _openTooltips: { state: true },
     }
   }
 
@@ -18,71 +38,43 @@ export class MyPantalla extends LitElement {
     super()
     this.titulo = ''
     this.tag = 'h1'
-    this._activityTooltipOpen = false
-    this._profileTooltipOpen = false
+    this._openTooltips = Object.fromEntries(SECTIONS.map(s => [s.id, false]))
   }
 
   connectedCallback() {
     super.connectedCallback()
-    if (localStorage.getItem(STORAGE_KEY) === null) {
-      localStorage.setItem(STORAGE_KEY, 'false')
+    const openTooltips = {}
+    for (const { id, storageKey } of SECTIONS) {
+      if (localStorage.getItem(storageKey) === null) {
+        localStorage.setItem(storageKey, 'false')
+      }
+      openTooltips[id] = localStorage.getItem(storageKey) === 'false'
     }
-    if (localStorage.getItem(STORAGE_KEY_2) === null) {
-      localStorage.setItem(STORAGE_KEY_2, 'false')
-    }
-    this._activityTooltipOpen = localStorage.getItem(STORAGE_KEY) === 'false'
-    this._profileTooltipOpen = localStorage.getItem(STORAGE_KEY_2) === 'false'
+    this._openTooltips = openTooltips
   }
 
-  _handleEditarActivity() {
-    localStorage.setItem(STORAGE_KEY, 'true')
-    this._activityTooltipOpen = false
-    const elem = this.shadowRoot.querySelector('#tooltipActivity')
+  _handleEditar(id, elementId, storageKey) {
+    localStorage.setItem(storageKey, 'true')
+    this._openTooltips = { ...this._openTooltips, [id]: false }
+    const elem = this.shadowRoot.querySelector(`#${elementId}`)
     if (elem) {
       elem.opened = false
       elem.avoidClick = true
     }
   }
 
-  _handleEditarProfile() {
-    localStorage.setItem(STORAGE_KEY_2, 'true')
-    this._profileTooltipOpen = false
-    const elem = this.shadowRoot.querySelector('#tooltipProfile')
-    if (elem) {
-      elem.opened = false
-      elem.avoidClick = true
-    }
-  }
-
-  get renderActivity() {
+  _renderSection({ id, elementId, storageKey, title, content }) {
     return html`
       <div class="header">
-        <my-titulo tag="h2">Actividad Reciente</my-titulo>
-        <my-tooltip 
-          id="tooltipActivity" 
-          horizontal-placement="right" 
-          vertical-placement="bottom" 
-          ?opened=${this._activityTooltipOpen}
+        <my-titulo tag="h2">${title}</my-titulo>
+        <my-tooltip
+          id="${elementId}"
+          horizontal-placement="right"
+          vertical-placement="bottom"
+          ?opened=${this._openTooltips[id]}
         >
-          <button slot="invoker" @click=${this._handleEditarActivity}>Editar</button>
-          <span slot="content">Tienes nuevas acciones disponibles.</span>
-        </my-tooltip>
-      </div>
-    `
-  }
-
-  get renderProfile() {
-    return html`
-      <div class="header">
-          <my-titulo tag="h2">Perfil de Usuario</my-titulo>
-        <my-tooltip 
-          id="tooltipProfile" 
-          horizontal-placement="right" 
-          vertical-placement="bottom" 
-          ?opened=${this._profileTooltipOpen}
-        >
-          <button slot="invoker" @click=${this._handleEditarProfile}>Editar</button>
-          <span slot="content">Tienes nuevas acciones disponibles.</span>
+          <button slot="invoker" @click=${() => this._handleEditar(id, elementId, storageKey)}>Editar</button>
+          <span slot="content">${content}</span>
         </my-tooltip>
       </div>
     `
@@ -97,8 +89,7 @@ export class MyPantalla extends LitElement {
         <div class="content">
           <p>Este es el contenido del panel. El título de arriba tiene un tooltip incorporado.</p>
           <div class="stack">
-            ${this.renderActivity}
-            ${this.renderProfile}
+            ${SECTIONS.map(s => this._renderSection(s))}
           </div>
         </div>
       </div>
