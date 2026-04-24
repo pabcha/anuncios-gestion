@@ -55,7 +55,7 @@ export class MyPantalla extends LitElement {
     return openTooltips
   }
 
-  _handleEditar(id, elementId, storageKey) {
+  _handleEditar({ id, elementId, storageKey }) {
     if (storageKey) {
       const stored = JSON.parse(localStorage.getItem('futuraFirstView') || '{}')
       stored[storageKey] = 'true'
@@ -69,19 +69,30 @@ export class MyPantalla extends LitElement {
     }
   }
 
-  _renderSection({ id, elementId, storageKey, title, content }) {
+  _decorateWithTooltip(element, { id, elementId, content }) {
+    return html`
+      <my-tooltip
+        id="${elementId}"
+        horizontal-placement="right"
+        vertical-placement="bottom"
+        ?opened=${this._openTooltips[id]}
+      >
+        <span slot="invoker">${element}</span>
+        <span slot="content">${content}</span>
+      </my-tooltip>
+    `
+  }
+
+  _renderSection(section) {
+    const editBtn = html`<button @click=${() => this._handleEditar(section)}>
+      Editar
+    </button>`;
+    const leftItem = section.storageKey ? this._decorateWithTooltip(editBtn, section) : editBtn;
+      
     return html`
       <div class="header">
-        <my-titulo tag="h2">${title}</my-titulo>
-        <my-tooltip
-          id="${elementId}"
-          horizontal-placement="right"
-          vertical-placement="bottom"
-          ?opened=${this._openTooltips[id]}
-        >
-          <button slot="invoker" @click=${() => this._handleEditar(id, elementId, storageKey)}>Editar</button>
-          <span slot="content">${content}</span>
-        </my-tooltip>
+        <my-titulo tag="h2">${section.title}</my-titulo>
+        ${leftItem}
       </div>
     `
   }
