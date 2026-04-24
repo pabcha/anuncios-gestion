@@ -1,29 +1,6 @@
 import { LitElement, css, html } from 'lit'
 import './my-titulo.js'
-
-const SECTIONS = [
-  { 
-    id: 'activity', 
-    elementId: 'tooltip-activity', 
-    storageKey: 'firstViewTooltipDefaultActivity', 
-    title: 'Actividad Reciente', 
-    content: 'Tienes nuevas acciones disponibles.' 
-  },
-  { 
-    id: 'profile',  
-    elementId: 'tooltip-profile',  
-    storageKey: 'firstViewTooltipDefaultProfile',  
-    title: 'Perfil de Usuario',  
-    content: 'Tienes nuevas acciones disponibles.' 
-  },
-  { 
-    id: 'info',  
-    elementId: 'tooltip-info',  
-    storageKey: 'firstViewTooltipDefaultInfo',  
-    title: 'Info',  
-    content: 'Cosas que tienes que revisar.' 
-  },
-]
+import { SECTIONS } from './data/sections.js'
 
 export class MyPantalla extends LitElement {
   static get properties() {
@@ -43,18 +20,45 @@ export class MyPantalla extends LitElement {
 
   connectedCallback() {
     super.connectedCallback()
+    const stored = JSON.parse(localStorage.getItem('futuraFirstView') || '{}')
+    this._initStorage(stored)
+    this._openTooltips = this._buildOpenTooltips(stored)
+  }
+
+  _initStorage(stored) {
+    const defaults = {
+      'welcomeFirstView': 'false',
+      'firstBlueClick': 'false',
+      'session': '0',
+      ...Object.fromEntries(SECTIONS.map(s => [s.storageKey, 'false']))
+    }
+
+    let changed = false
+    for (const [key, val] of Object.entries(defaults)) {
+      if (!(key in stored)) {
+        stored[key] = val
+        changed = true
+      }
+    }
+    if (changed) {
+      localStorage.setItem('futuraFirstView', JSON.stringify(stored))
+    }
+
+    return stored
+  }
+
+  _buildOpenTooltips(stored) {
     const openTooltips = {}
     for (const { id, storageKey } of SECTIONS) {
-      if (localStorage.getItem(storageKey) === null) {
-        localStorage.setItem(storageKey, 'false')
-      }
-      openTooltips[id] = localStorage.getItem(storageKey) === 'false'
+      openTooltips[id] = stored[storageKey] === 'false'
     }
-    this._openTooltips = openTooltips
+    return openTooltips
   }
 
   _handleEditar(id, elementId, storageKey) {
-    localStorage.setItem(storageKey, 'true')
+    const stored = JSON.parse(localStorage.getItem('futuraFirstView') || '{}')
+    stored[storageKey] = 'true'
+    localStorage.setItem('futuraFirstView', JSON.stringify(stored))
     this._openTooltips = { ...this._openTooltips, [id]: false }
     const elem = this.shadowRoot.querySelector(`#${elementId}`)
     if (elem) {
