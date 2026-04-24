@@ -20,4 +20,10 @@ export const SECTIONS = [
     title: 'Info',  
     content: 'Cosas que tienes que revisar.' 
   },
+  { 
+    id: 'news',  
+    elementId: 'tooltip-news',
+    title: 'News',  
+    content: 'Las mejoras noticias para ti.' 
+  },
 ]

@@ -30,7 +30,7 @@ export class MyPantalla extends LitElement {
       'welcomeFirstView': 'false',
       'firstBlueClick': 'false',
       'session': '0',
-      ...Object.fromEntries(SECTIONS.map(s => [s.storageKey, 'false']))
+      ...Object.fromEntries(SECTIONS.filter(s => s.storageKey).map(s => [s.storageKey, 'false']))
     }
 
     let changed = false
@@ -50,15 +50,17 @@ export class MyPantalla extends LitElement {
   _buildOpenTooltips(stored) {
     const openTooltips = {}
     for (const { id, storageKey } of SECTIONS) {
-      openTooltips[id] = stored[storageKey] === 'false'
+      openTooltips[id] = storageKey ? stored[storageKey] === 'false' : false
     }
     return openTooltips
   }
 
   _handleEditar(id, elementId, storageKey) {
-    const stored = JSON.parse(localStorage.getItem('futuraFirstView') || '{}')
-    stored[storageKey] = 'true'
-    localStorage.setItem('futuraFirstView', JSON.stringify(stored))
+    if (storageKey) {
+      const stored = JSON.parse(localStorage.getItem('futuraFirstView') || '{}')
+      stored[storageKey] = 'true'
+      localStorage.setItem('futuraFirstView', JSON.stringify(stored))
+    }
     this._openTooltips = { ...this._openTooltips, [id]: false }
     const elem = this.shadowRoot.querySelector(`#${elementId}`)
     if (elem) {
