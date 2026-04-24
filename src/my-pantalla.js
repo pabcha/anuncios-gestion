@@ -1,14 +1,25 @@
 import { LitElement, css, html } from 'lit'
 import './my-titulo.js'
+import { TooltipQueueManager } from './tooltip-queue-manager.js'
 
-const STORAGE_KEY = 'firstViewTooltipDefault'
+/**
+ * Messages shown in sequence, one per page visit.
+ * Add or remove entries here to evolve the queue without touching component logic.
+ */
+const TOOLTIP_MESSAGES = [
+  'Tienes nuevas acciones disponibles.',
+  'Ahora puedes exportar tus datos desde el menú.',
+  'Prueba el nuevo modo de edición rápida.',
+  'Hola'
+]
+
+const _queue = new TooltipQueueManager('pantalla-default', TOOLTIP_MESSAGES)
 
 export class MyPantalla extends LitElement {
   static get properties() {
     return {
       titulo: { type: String },
       tag: { type: String },
-      _showTooltip: { state: true },
     }
   }
 
@@ -16,14 +27,10 @@ export class MyPantalla extends LitElement {
     super()
     this.titulo = ''
     this.tag = 'h1'
-    if (localStorage.getItem(STORAGE_KEY) === null) {
-      localStorage.setItem(STORAGE_KEY, 'false')
-    }
-    this._showTooltip = true
   }
 
   _handleEditar() {
-    localStorage.setItem(STORAGE_KEY, 'true')
+    _queue.acknowledge()
     const elem = this.shadowRoot.querySelector('my-tooltip')
     if (elem) {
       elem.opened = false
@@ -32,12 +39,13 @@ export class MyPantalla extends LitElement {
   }
 
   get renderTooltip() {
-    const tooltipState = localStorage.getItem(STORAGE_KEY)
-    const isOpen = tooltipState === 'false'
+    const message = _queue.currentMessage
+    if (!message) return ''
+
     return html`
-      <my-tooltip horizontal-placement="left" vertical-placement="bottom" ?opened=${isOpen}>
+      <my-tooltip horizontal-placement="left" vertical-placement="bottom" ?opened=${true}>
         <button id="btn" slot="invoker" @click=${this._handleEditar}>Editar</button>
-        <span slot="content">Tienes nuevas acciones disponibles.</span>
+        <span slot="content">${message}</span>
       </my-tooltip>
     `
   }
